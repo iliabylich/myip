@@ -1,0 +1,46 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: release version in MAJOR.MINOR.PATCH version, no "v" prefix
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: iliabylich/validate-release-version@v1
+        with:
+          version: ${{ inputs.version }}
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+
+      - run: sudo apt update
+      - run: sudo apt install musl musl-dev
+
+      - uses: jdx/mise-action@v5
+      - run: mise run release
+
+      - uses: ncipollo/release-action@v1
+        with:
+          artifacts: "target/x86_64-unknown-linux-musl/release/myip,debian/myip.service"
+          tag: v${{ inputs.version }}
