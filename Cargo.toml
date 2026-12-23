@@ -24,3 +24,10 @@ reqwest = { version = "0.13", default-features = false, features = [
     "json",
     "rustls",
 ] }
+
+[package.metadata.deb]
+maintainer = "Ilya Bylich"
+depends = "ca-certificates"
+extended-description = ""
+maintainer-scripts = "debian/"
+systemd-units = { enable = true, start = false, restart-after-upgrade = true }
