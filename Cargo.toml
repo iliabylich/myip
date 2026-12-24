@@ -30,4 +30,4 @@ maintainer = "Ilya Bylich"
 depends = "ca-certificates"
 extended-description = ""
 maintainer-scripts = "debian/"
-systemd-units = { enable = true, start = false, restart-after-upgrade = true }
+systemd-units = { enable = true, start = true, restart-after-upgrade = true }
