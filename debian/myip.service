@@ -1,4 +1,8 @@
+[Unit]
+ConditionPathExists=/etc/myip/env
+
 [Service]
+EnvironmentFile=/etc/myip/env
 ExecStart=/usr/bin/myip
 Restart=always
 

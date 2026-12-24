@@ -6,6 +6,9 @@ config_roots = [".github"]
 [tools]
 cargo-binstall = "latest"
 
+[env]
+_.file = { path = ".env", redact = true }
+
 [settings]
 cargo.binstall_quickinstall = true
 cargo.binstall_only = true

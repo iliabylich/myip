@@ -1,25 +1,16 @@
 use anyhow::{Context as _, Result};
-use serde::Deserialize;
 
-#[derive(Deserialize)]
 pub(crate) struct Config {
     pub(crate) port: u16,
 }
 
-#[cfg(debug_assertions)]
-const PATH: &str = "config.toml";
-
-#[cfg(not(debug_assertions))]
-const PATH: &str = "/etc/myip/config.toml";
-
 impl Config {
     pub(crate) fn read() -> Result<Self> {
-        let contents = std::fs::read_to_string(PATH)
-            .with_context(|| format!("failed to read config from {PATH}"))?;
+        let port = std::env::var("MYIP_PORT")
+            .context("failed to read env var MYIP_PORT")?
+            .parse()
+            .context("failed to parse env var MYIP_PORT")?;
 
-        let config: Self = toml::from_str(&contents)
-            .with_context(|| format!("failed to parse copnfig from {PATH}"))?;
-
-        Ok(config)
+        Ok(Self { port })
     }
 }
