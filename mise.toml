@@ -1,33 +1,31 @@
-monorepo_root = true
-
-[monorepo]
-config_roots = [".github"]
-
 [tools]
 cargo-binstall = "latest"
 
 [env]
-_.file = { path = ".env", redact = true }
+_.file = { path = ".env" }
 
 [settings]
+experimental = true
 cargo.binstall_quickinstall = true
 cargo.binstall_only = true
 
 [task_config]
 shell = "bash -euo pipefail -c"
+includes = [
+    "git::https://github.com/iliabylich/mise-config.git//rust.toml?ref=master",
+    "git::https://github.com/iliabylich/mise-config.git//gh-actions.toml?ref=master",
+]
 
 [tasks.dev]
 run = 'cargo run'
 
 [tasks.release]
 usage = 'flag "--version <version>" required=#true help="Release version in MAJOR.MINOR.PATCH format"'
-tools = { "cargo:cargo-deb" = "latest" }
-run = 'cargo deb --target=x86_64-unknown-linux-musl --deb-version "{{usage.version}}"'
-
-[tasks."cargo:outdated"]
-hide = true
-tools = { "cargo:cargo-outdated" = "latest" }
-run = "cargo outdated"
+depends = ["cargo:deb --target=x86_64-unknown-linux-musl --deb-version {{usage.version}}"]
 
 [tasks.outdated]
-run = [{ task = "cargo:outdated" }, { task = "//.github:outdated" }]
+run = [{ task = "cargo:outdated" }, { task = "gh-action:outdated" }]
+
+[tasks."gh-action:release"]
+usage = 'flag "--version <version>" required=#true help="Release version in MAJOR.MINOR.PATCH format"'
+run = 'gh workflow run release --ref master -f version="{{usage.version}}"'
